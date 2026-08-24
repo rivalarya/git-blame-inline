@@ -95,3 +95,43 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 ## License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
+
+## How the annotation is built
+
+### Repository resolution
+
+`git blame` runs `git blame` with the **workspace folder** as the working directory. Since git discovers a repository by walking up from the working directory, blame fails with `fatal: not a git repository` whenever the workspace root is not itself a repo — a container directory holding several clones, or any repo nested below the root. The annotation silently became `// No commit found`.
+
+Blame now runs from the **file's own directory**, so nested and sibling repositories both work, at any depth.
+
+### Commit subject
+
+The subject line is appended to the annotation. `--line-porcelain` already returns it as `summary`, so this costs no extra git call.
+
+```
+// Kevin Chen, 4 months ago - aec1d235 · feat(auth): authority resolution helpers
+```
+
+Controlled by `showCommitSummary` and `summaryMaxLength`.
+
+### Origin branch (best effort)
+
+When a commit has not yet reached the main branch, the branch it came from is prefixed:
+
+```
+// [AUTH-1010] Kevin Chen, 2 hours ago - 1a9d45ef · fix(auth): stop masking lookup errors
+```
+
+**This is deliberately limited, and cannot be otherwise.** Git stores no branch on a commit — a branch is just a moving pointer. While a commit is unmerged, the set of branches containing it is small enough to identify it. Once merged, that set grows without bound and the origin is genuinely unrecoverable, so no prefix is shown rather than a wrong one. Above `MAX_BRANCH_CANDIDATES` (3) matches, the lookup declines to guess.
+
+The mainline is detected from `origin/HEAD`, which git records at clone time, so no configuration is normally needed. If your team's mainline is not the remote's default branch, point origin/HEAD at it once per clone — a purely local change that other git tooling respects too:
+
+```bash
+git remote set-head origin dist-beta   # undo with: git remote set-head origin -a
+```
+
+Or set `gitBlameInline.mainBranch` explicitly, which overrides detection. If neither is available the merged check is skipped and attribution falls back to the candidate-count guard alone.
+
+Results are cached per commit hash, and the expensive `git branch --contains` runs only for unmerged commits, gated behind a cheap `merge-base --is-ancestor` check.
+
+Controlled by `showOriginBranch` and `mainBranch`.

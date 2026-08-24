@@ -37,6 +37,26 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically show blame info when selecting a line"
+        },
+        "gitBlameInline.showCommitSummary": {
+          "type": "boolean",
+          "default": true,
+          "description": "Append the commit subject line to the annotation."
+        },
+        "gitBlameInline.summaryMaxLength": {
+          "type": "number",
+          "default": 60,
+          "description": "Truncate the commit subject to this many characters."
+        },
+        "gitBlameInline.showOriginBranch": {
+          "type": "boolean",
+          "default": true,
+          "description": "Prefix the annotation with the branch a commit came from, when it can be determined. Only possible before the commit reaches the main branch, since git does not record a branch on a commit."
+        },
+        "gitBlameInline.mainBranch": {
+          "type": "string",
+          "default": "",
+          "description": "Branch treated as the mainline. Leave empty to detect it from origin/HEAD, which git records when cloning. If your mainline is not the remote's default branch, either run `git remote set-head origin <branch>` in that clone (a local change) or name it here."
         }
       }
     }
