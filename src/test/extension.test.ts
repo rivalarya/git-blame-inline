@@ -33,58 +33,20 @@ suite('Git Blame Inline Extension Test Suite', () => {
 	});
 
 	test('Should activate extension', async () => {
-		// Create a minimal mock of the ExtensionContext with required properties
-		const context = {
-			subscriptions: [],
-			extensionPath: '',
-			extension: {} as vscode.Extension<any>,
-			globalState: {
-				get: (_key: string) => undefined,
-				update: (_key: string, _value: any) => Promise.resolve(),
-				setKeysForSync: (_keys: string[]) => {},
-				keys: () => [] as readonly string[]
-			} as vscode.Memento & { setKeysForSync(keys: readonly string[]): void },
-			workspaceState: {
-				get: (_key: string) => undefined,
-				update: (_key: string, _value: any) => Promise.resolve(),
-				setKeysForSync: (_keys: string[]) => {},
-				keys: () => [] as readonly string[]
-			} as vscode.Memento & { setKeysForSync(keys: readonly string[]): void },
-			// Cast to unknown first and then to the required type
-			environmentVariableCollection: ({
-				getScoped: (scope: vscode.EnvironmentVariableScope) => ({} as vscode.EnvironmentVariableCollection),
-				append: () => {},
-				clear: () => {},
-				delete: () => {},
-				forEach: () => {},
-				prepend: () => {},
-				replace: () => {},
-				persistent: false,
-				description: 'Mock environment collection',
-				get: () => undefined,
-				[Symbol.iterator]: function* () {
-					// Empty iterator
-					yield* [];
-				}
-			} as unknown) as vscode.GlobalEnvironmentVariableCollection,
-			extensionUri: {} as vscode.Uri,
-			extensionMode: vscode.ExtensionMode.Test,
-			globalStoragePath: '',
-			logPath: '',
-			storagePath: '',
-			storageUri: {} as vscode.Uri | undefined,
-			globalStorageUri: {} as vscode.Uri,
-			logUri: {} as vscode.Uri,
-			asAbsolutePath: (relativePath: string) => relativePath,
-			secrets: {} as vscode.SecretStorage,
-			languageModelAccessInformation: {} as vscode.LanguageModelAccessInformation
-		};
-		
-		// Activate the extension
-		extension.activate(context as vscode.ExtensionContext);
-		
-		// Verify subscriptions were added
-		assert.ok(context.subscriptions.length > 0, 'Extension should register at least one subscription');
+		const extension = vscode.extensions.getExtension('rivalarya.git-blame-inline');
+		assert.ok(extension, 'Extension should be installed in the test host');
+
+		// activate() is idempotent, unlike calling the module's exported activate()
+		// directly: the extension declares onStartupFinished, so the host may have
+		// activated it already and a second registerCommand would throw.
+		await extension.activate();
+		assert.ok(extension.isActive, 'Extension should be active');
+
+		const commands = await vscode.commands.getCommands(true);
+		assert.ok(
+			commands.includes('git-blame-inline.showBlame'),
+			'Activation should register the showBlame command'
+		);
 	});
 	
 	test('Should format time ago correctly', async () => {
