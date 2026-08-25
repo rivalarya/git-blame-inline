@@ -37,6 +37,11 @@
           "type": "boolean",
           "default": true,
           "description": "Automatically show blame info when selecting a line"
+        },
+        "gitBlameInline.showNoCommitMessage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show blame decoration when no commit is found (e.g. new/unsaved files, untracked lines)"
         }
       }
     }

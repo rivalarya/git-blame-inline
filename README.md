@@ -11,6 +11,7 @@ A lightweight VS Code extension that shows git blame information inline in your 
 - Shows git blame information (author, time, and commit hash) directly inline at the end of the current line
 - Supports both automatic display when selecting lines and manual triggering via command
 - Configurable display duration (temporary or permanent)
+- Option to hide the decoration when no commit is found (e.g. unsaved/new files)
 - Non-intrusive UI that doesn't interfere with your coding workflow
 
 ![Git Blame Inline Demo](https://raw.githubusercontent.com/rivalarya/git-blame-inline/main/images/git-blame-inline-demo.gif)
@@ -31,6 +32,7 @@ By default, the extension will automatically show git blame information whenever
 ### Manual Mode
 
 You can also manually trigger git blame for the current line:
+
 - Via Command Palette (Ctrl+Shift+P / Cmd+Shift+P): `Show Git Blame Inline`
 - Default keyboard shortcut: None (you can assign your own in keyboard shortcuts settings)
 
@@ -42,13 +44,15 @@ This extension provides the following settings:
 |---------|-------------|---------|
 | `gitBlameInline.displayDuration` | How long to display the blame information in milliseconds (0 for permanent display) | 5000 |
 | `gitBlameInline.autoShowOnSelect` | Automatically show blame information when selecting a line | true |
+| `gitBlameInline.showNoCommitMessage` | Show a decoration when no commit is found (e.g. unsaved/new files, untracked lines) | true |
 
 You can modify these settings in your VS Code settings.json file:
 
 ```json
 {
-  "gitBlameInline.displayDuration": 10000,  // 10 seconds
-  "gitBlameInline.autoShowOnSelect": false  // Disable automatic display
+  "gitBlameInline.displayDuration": 10000, // 10 seconds
+  "gitBlameInline.autoShowOnSelect": false, // Disable automatic display
+  "gitBlameInline.showNoCommitMessage": false // Hide "No commit found" decoration
 }
 ```
 
@@ -59,8 +63,11 @@ You can modify these settings in your VS Code settings.json file:
 
 ## Known Issues
 
-
 ## Release Notes
+
+### 0.0.4
+
+- Added `gitBlameInline.showNoCommitMessage` setting to hide the decoration when no commit is found (e.g. unsaved/new files, untracked lines)
 
 ### 0.0.3
 

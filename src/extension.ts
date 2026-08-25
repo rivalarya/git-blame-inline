@@ -9,6 +9,7 @@ let activeTimeouts: NodeJS.Timeout[] = [];
 interface GitBlameInlineConfig {
     displayDuration: number; // Duration in milliseconds, 0 for permanent display
     autoShowOnSelect: boolean;
+    showNoCommitMessage: boolean;
 }
 
 export function activate(context: vscode.ExtensionContext) {
@@ -88,7 +89,8 @@ function getConfig(): GitBlameInlineConfig {
     const config = vscode.workspace.getConfiguration('gitBlameInline');
     return {
         displayDuration: config.get<number>('displayDuration', 5000),
-        autoShowOnSelect: config.get<boolean>('autoShowOnSelect', true)
+        autoShowOnSelect: config.get<boolean>('autoShowOnSelect', true),
+        showNoCommitMessage: config.get<boolean>('showNoCommitMessage', true)
     };
 }
 
@@ -99,11 +101,16 @@ async function showBlameForLine(editor: vscode.TextEditor, line: number) {
     try {
         const blame = await getGitBlame(filePath, lineNumber);
         if (blame) {
+            if (blame === 'Not Committed Yet' && !getConfig().showNoCommitMessage) {
+                return;
+            }
             displayBlame(editor, line, blame);
         }
     } catch (error) {
         console.error('[Git Blame Inline] Error running git blame:', JSON.stringify(error));
-        displayBlame(editor, line, 'No commit found');
+        if (getConfig().showNoCommitMessage) {
+            displayBlame(editor, line, 'No commit found');
+        }
     }
 }
 
