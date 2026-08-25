@@ -1,6 +1,6 @@
-![Version](https://vsmarketplacebadges.dev/version-short/rivalarya.git-blame-inline.svg)
-![Installs](https://vsmarketplacebadges.dev/installs-short/rivalarya.git-blame-inline.svg)
-![Rating](https://vsmarketplacebadges.dev/rating-short/rivalarya.git-blame-inline.svg)
+![Version](https://vsmarketplacebadges.dev/version-short/rivalarya.git-blame-inline.png)
+![Installs](https://vsmarketplacebadges.dev/installs-short/rivalarya.git-blame-inline.png)
+![Rating](https://vsmarketplacebadges.dev/rating-short/rivalarya.git-blame-inline.png)
 
 # Git Blame Inline
 
@@ -68,6 +68,7 @@ You can modify these settings in your VS Code settings.json file:
 ### 0.0.4
 
 - Added `gitBlameInline.showNoCommitMessage` setting to hide the decoration when no commit is found (e.g. unsaved/new files, untracked lines)
+- Fix message "No commit found" on a multi-repo project
 
 ### 0.0.3
 

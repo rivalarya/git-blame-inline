@@ -2,7 +2,7 @@
   "name": "git-blame-inline",
   "displayName": "Git Blame Inline",
   "description": "Show git blame per line",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "icon": "images/logo.png",
   "publisher": "rivalarya",
   "engines": {
