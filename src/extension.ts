@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import * as child_process from 'child_process';
+import * as path from 'path';
 
 // Track decorations to clear previous ones
 let activeDecorations: vscode.TextEditorDecorationType[] = [];
@@ -130,12 +131,16 @@ function clearDecorations() {
 
 async function getGitBlame(filePath: string, lineNumber: number): Promise<string | null> {
     return new Promise((resolve, reject) => {
-        const cwd = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(filePath))?.uri.fsPath;
-
-        if (!cwd) {
-            reject('File is not part of an open workspace.');
+        if (!path.isAbsolute(filePath)) {
+            reject('File has no path on disk.');
             return;
         }
+
+        // Resolve the repository from the file's own directory. Git discovers a
+        // repository by walking up from the working directory, so using the
+        // workspace folder fails whenever the workspace root is not itself a
+        // repo -- a directory holding several clones, or a repo nested below it.
+        const cwd = path.dirname(filePath);
 
         console.log(
             `[Git Blame Inline] Running git blame --line-porcelain -L ${lineNumber},${lineNumber} "${filePath}"`
